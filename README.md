@@ -74,12 +74,27 @@ All data are public and are downloaded by a script.
   used.
 - **Cell type labels and published differential expression:** supplementary
   file 3 of the same paper.
-- **Bulk RNA-seq:** read counts and metadata for ArrayExpress E-MTAB-14179,
-  used as an independent cross-check.
+- **Bulk RNA-seq:** read counts and metadata for ArrayExpress E-MTAB-14179
+  (Thorwald et al., 2025), used as an independent cross-check.
 - **Donor metadata:** transcribed from Table 1 of the paper into
   `metadata/sample_metadata.csv`, as it is not available as a file.
 
 Sources, download links, checksums and licences are in `metadata/`.
+
+## References
+
+- Farrell C, Buhidma Y, Mumford P, et al. (2025). Apolipoprotein E abundance
+  is elevated in the brains of individuals with Down syndrome–Alzheimer's
+  disease. *Acta Neuropathologica* 149, 49.
+  <https://doi.org/10.1007/s00401-025-02889-0>
+- Thorwald MA, Godoy-Lugo JA, et al. (2025). Down syndrome with Alzheimer's
+  disease brains have increased iron and associated lipid peroxidation
+  consistent with ferroptosis. *Alzheimer's & Dementia*.
+  <https://doi.org/10.1002/alz.70322>
+
+The methods and the sources of the curated gene sets are cited in the
+report (`reports/results.html`), and each gene's source is in
+`config/caa_aria_gene_sets.csv`.
 
 ## How to cite
 

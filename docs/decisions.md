@@ -45,7 +45,12 @@ that survive every check are reported instead.
 
 **Gene set membership was fixed before any test was run.** The CAA and ARIA
 sets were built from the literature, with every gene traced to a source. They are kept in `config/` so they can be read without
-opening the code.
+opening the code. 
+BACE1 was left out because it is named only as the enzyme in a mechanism,
+not as a risk gene. RUNX1 and ALDH18A1 were left out because their
+association is with dementia in a Down syndrome cohort, not with ARIA or CAA.
+SORL1 was kept in the microglial set as listed by Besin et al. (2025),
+although it is better known as an Alzheimer's dementia gene.
 
 **A negative control set was included.** COL4A1, COL4A2 and NOTCH3 cause small
 vessel diseases that look like CAA on scans but are not CAA. If the CAA sets
