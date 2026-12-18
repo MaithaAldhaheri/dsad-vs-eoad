@@ -1,0 +1,41 @@
+# Software environment of this project. Edit it with `pixi add <package>`;
+# Pixi records the exact versions it installed in pixi.lock (commit both).
+[workspace]
+name = "dsad-vs-eoad"
+description = "Pseudobulk snRNA-seq and proteomics comparison of Down syndrome Alzheimer's disease and early-onset Alzheimer's disease"
+authors = ["Maitha Aldhaheri <maitha.aldhaheri@mbzuai.ac.ae>"]
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64", "osx-arm64", "osx-64"]
+version = "0.1.0"
+
+[tasks]
+check = { cmd = "Rscript -e 'for (p in c(\"Seurat\", \"edgeR\", \"limma\", \"fgsea\", \"msigdbr\", \"org.Hs.eg.db\", \"GO.db\")) library(p, character.only = TRUE); cat(\"All packages load\\n\")'", description = "Check that R and the main packages load" }
+download = { cmd = "Rscript scripts/download_data.R", description = "Download the raw data and check it" }
+verify-data = { cmd = "Rscript scripts/download_data.R --verify-only", description = "Check the raw data without downloading" }
+analysis = { cmd = "Rscript scripts/run_all.R", depends-on = ["download"], description = "Download the raw data and run all analysis scripts" }
+report = { cmd = "quarto render reports/results.qmd", description = "Build the results report from the saved results" }
+reproduce = { cmd = "quarto render reports/results.qmd", depends-on = ["analysis"], description = "Download the data, run the analysis and build the report" }
+string = { cmd = "Rscript -e 'source(\"scripts/00_setup.R\"); source(\"scripts/string_network.R\")'", description = "Optional: STRING network of the DSAD-specific proteins (needs internet; run after reproduce)" }
+
+[dependencies]
+r-base = ">=4.5.3,<4.6"
+r-seurat = ">=5.5.1,<6"
+r-seuratobject = ">=5.4.0,<6"
+r-msigdbr = ">=26.1.1,<27"
+r-emmeans = ">=2.0.5,<3"
+r-readxl = ">=1.6.0,<2"
+r-ggplot2 = ">=4.0.5,<5"
+r-ggrepel = ">=0.9.8,<0.10"
+r-pheatmap = ">=1.0.13,<2"
+r-igraph = ">=2.3.4,<3"
+r-httr = ">=1.4.9,<2"
+r-digest = ">=0.6.39,<0.7"
+bioconductor-edger = ">=4.10.7,<5"
+bioconductor-limma = ">=3.68.5,<4"
+bioconductor-fgsea = ">=1.36.2,<2"
+bioconductor-annotationdbi = ">=1.72.0,<2"
+"bioconductor-org.hs.eg.db" = ">=3.22"
+"bioconductor-go.db" = ">=3.22"
+quarto = ">=1.11.9,<2"
+r-knitr = ">=1.52,<2"
+r-rmarkdown = ">=2.32,<3"
