@@ -6,7 +6,7 @@ description = "Pseudobulk snRNA-seq and proteomics comparison of Down syndrome A
 authors = ["Maitha Aldhaheri <maitha.aldhaheri@mbzuai.ac.ae>", "Jawaher Basalma <jawaher.basalma@mbzuai.ac.ae>"]
 channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64", "osx-arm64", "osx-64"]
-version = "0.1.0"
+version = "1.0.0"
 
 [tasks]
 check = { cmd = "Rscript -e 'for (p in c(\"Seurat\", \"edgeR\", \"limma\", \"fgsea\", \"msigdbr\", \"org.Hs.eg.db\", \"GO.db\")) library(p, character.only = TRUE); cat(\"All packages load\\n\")'", description = "Check that R and the main packages load" }
