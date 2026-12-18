@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "DSAD vs EOAD"
+abstract: "Pseudobulk snRNA-seq and proteomics comparison of Down syndrome Alzheimer's disease and early-onset Alzheimer's disease"
+type: software
+authors:
+  - given-names: "Maitha"
+    family-names: "Aldhaheri"
+    email: "maitha.aldhaheri@mbzuai.ac.ae"
+  - given-names: "Jawaher"
+    family-names: "Basalma"
+    email: "jawaher.basalma@mbzuai.ac.ae"
+repository-code: "https://github.com/MaithaAldhaheri/dsad-vs-eoad"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-17"
