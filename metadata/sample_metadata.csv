@@ -1,0 +1,17 @@
+sample_id,group,sex,age_at_death_years,pmi_hours,apoe_genotype,braak_stage,cerad_score,ad_onset_age_years,pathology_diagnosis,included_proteomics,exclusion_reason
+DSAD1,DSAD,F,45,9,33,,,44,Down syndrome with Alzheimer's disease pathology,TRUE,
+DSAD2,DSAD,F,48,24,33,,,,Alzheimer's disease with severe plaque and tangle pathology,TRUE,
+DSAD3,DSAD,F,58,48,34,,,52,Down syndrome with severe Alzheimer's disease,TRUE,
+DSAD4,DSAD,M,53,84,33,,3,,Down syndrome with Alzheimer's disease pathology,TRUE,
+DSAD5,DSAD,M,67,4,23,VI,3,66,,TRUE,
+DSAD6,DSAD,F,60,13,34,VI,3,57,,TRUE,
+DSAD7,DSAD,M,63,40,33,VI,3,60,,TRUE,
+DSAD8,DSAD,M,55,77,33,VI,3,,,TRUE,
+EOAD1,EOAD,F,67,47,33,VI,,57,,TRUE,
+EOAD2,EOAD,M,59,44,33,VI,3,55,,TRUE,
+EOAD3,EOAD,F,63,11,34,VI,3,51,,TRUE,
+HA1,HA,M,46,24,33,0,,,,TRUE,
+HA2,HA,M,53,19,34,0,,,,TRUE,
+HA3,HA,F,59,19,33,0,,,,TRUE,
+HA4,HA,M,47,29,33,0,,,,TRUE,
+EOAD4,EOAD,F,58,70,33,VI,3,50,,FALSE,Poor chromatographic separation of peptides

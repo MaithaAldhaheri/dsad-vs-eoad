@@ -1,0 +1,7 @@
+name	url	md5	unpack	dest
+moesm2	https://media.springernature.com/original/springer-static/esm/art%3A10.1007%2Fs00401-025-02889-0/MediaObjects/401_2025_2889_MOESM2_ESM.xlsx	none	none	data/raw/supplementary/401_2025_2889_MOESM2_ESM.xlsx
+moesm3	https://media.springernature.com/original/springer-static/esm/art%3A10.1007%2Fs00401-025-02889-0/MediaObjects/401_2025_2889_MOESM3_ESM.xlsx	none	none	data/raw/supplementary/401_2025_2889_MOESM3_ESM.xlsx
+seurat_object	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284141/suppl/GSE284141_Farrell_seurat_object.rds.gz	none	gunzip	data/raw/geo/GSE284141_Farrell_seurat_object.rds
+bulk_counts	https://ftp.ebi.ac.uk/biostudies/fire/E-MTAB-/179/E-MTAB-14179/Files/DSAD-ApoE125_readcounts.txt	none	none	data/raw/bulk/DSAD-ApoE125_readcounts.txt
+bulk_metadata	https://raw.githubusercontent.com/rahel31/transcriptomics_AD/e4f473494ffca3e4b26654db4806cf015046e1f2/data/EMTAB14179_metadata.csv	none	none	data/raw/bulk/EMTAB14179_metadata.csv
+bulk_annotation	https://raw.githubusercontent.com/rahel31/transcriptomics_AD/e4f473494ffca3e4b26654db4806cf015046e1f2/data/gene_annotation.rds	none	none	data/raw/bulk/gene_annotation.rds
