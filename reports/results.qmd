@@ -1,0 +1,522 @@
+---
+title: "DSAD vs EOAD: results"
+subtitle: "CBIO-7102 course project"
+author: "Maitha Aldhaheri and Jawaher Basalma"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+library(knitr)
+options(knitr.kable.NA = "")
+R  <- "../results"
+rd <- function(...) read.csv(file.path(R, ...), check.names = FALSE)
+```
+
+Every number, table and figure in this report is read from the files in
+`results/`, which `pixi run reproduce` makes from the raw data. Nothing is
+typed in by hand.
+
+## Data and quality control
+
+```{r}
+qc    <- rd("qc", "donor_qc.csv")
+meta  <- rd("qc", "donor_meta.csv")
+ct    <- rd("qc", "broad_cell_types.csv")
+paper <- rd("qc", "cluster_counts_vs_paper.csv")
+n_grp <- table(meta$case_type)
+r_depth <- cor.test(qc$median_UMI, qc$n_nuclei)
+```
+
+The published Seurat object holds `r format(sum(qc$n_nuclei), big.mark = ",")`
+nuclei from `r nrow(qc)` donors: `r n_grp["DSAD"]` DSAD, `r n_grp["EOAD"]` EOAD
+and `r n_grp["HA"]` healthy ageing controls. The number of nuclei per donor
+and cluster matches the published supplementary table for
+`r sum(paper$matches_paper)` of `r nrow(paper)` donors.
+
+Sequencing depth is not related to the number of nuclei per donor
+(r = `r round(r_depth$estimate, 2)`, p = `r signif(r_depth$p.value, 2)`).
+
+```{r}
+kable(qc, digits = 1, caption = "Donor-level quality control (medians per donor)")
+```
+
+Pseudobulk was done so counts were summed per donor per cell type. A cell type was
+tested only if every group had at least 3 donors with 20 or more nuclei.
+With that, `r sum(ct$testable)` of `r nrow(ct)` broad cell types passed.
+
+```{r}
+kable(ct[order(-ct$total), ], caption = "Broad cell types", row.names = FALSE)
+```
+
+![Canonical marker genes by broad cell type](../results/fig2_celltypes.png)
+
+Cluster labels were taken from the supplementary table of Farrell et al. 
+Per-donor nuclei counts per cluster
+matched the published counts exactly and expression of canonical markers was
+checked against the panel the authors report (*RBFOX3*, *SATB2*, *GAD2*,
+*ALDH1L1*, *AQP4*, *TYROBP*, *P2RY12*, *MOBP*, *PDGFRB*, *CD34*), extended with
+markers for OPCs, endothelium, fibroblasts, smooth muscle and T cells from the
+Human Protein Atlas single-cell map [@karlsson2021].
+
+## Differential expression
+
+Each broad cell type was tested with edgeR (quasi-likelihood), adjusted for
+age at death, post-mortem interval and sex where the design allowed it. The
+three comparisons made were DSAD against EOAD, DSAD against healthy ageing (HA) and
+EOAD against HA. A gene counts as changed at FDR < 0.05.
+
+```{r}
+cnt  <- rd("de", "de_counts.csv")
+sig  <- rd("de", "de_significant.csv")
+tot  <- tapply(cnt$n_FDR05, cnt$contrast, sum)
+n_de <- length(unique(sig$gene[sig$contrast == "DSAD_vs_EOAD"]))
+wide <- reshape(cnt, idvar = "cell_type", timevar = "contrast", direction = "wide")
+names(wide) <- sub("n_FDR05.", "", names(wide), fixed = TRUE)
+```
+
+Across the `r nrow(wide)` testable broad cell types, `r tot["DSAD_vs_EOAD"]`
+gene and cell type pairs are significant at FDR < 0.05 for DSAD against EOAD
+(`r n_de` distinct genes), `r tot["DSAD_vs_HA"]` for DSAD against HA and
+`r tot["EOAD_vs_HA"]` for EOAD against HA. So the two diseases differ from each other more than either differs from healthy ageing.
+
+```{r}
+kable(wide[order(-wide$DSAD_vs_EOAD), ], row.names = FALSE,
+      caption = "Genes at FDR < 0.05 per cell type and comparison")
+```
+
+![Genes changed per cell type, up and down](../results/fig3_DE_counts.png)
+
+Volcano plots for DSAD against EOAD, one per cell type:
+
+```{r}
+#| layout-ncol: 2
+knitr::include_graphics(list.files(file.path(R, "volcanoes"),
+                                   "_DSAD_vs_EOAD\\.png$", full.names = TRUE))
+```
+
+```{r}
+top <- sig[sig$contrast == "DSAD_vs_EOAD", ]
+top <- top[order(top$FDR), c("gene", "cell_type", "logFC", "FDR")]
+kable(head(top, 20), digits = c(0, 0, 2, 4), row.names = FALSE,
+      caption = "The 20 most significant genes, DSAD against EOAD")
+```
+
+### Comparison with the published per-nucleus analysis
+
+```{r}
+cmp_b <- rd("murphy_comparison", "cellcount_vs_degs_broad.csv")
+eff   <- rd("murphy_comparison", "effect_sizes.csv")
+r_theirs <- cor(cmp_b$n_nuclei, cmp_b$deg_theirs)
+r_ours   <- cor(cmp_b$n_nuclei, cmp_b$deg_ours)
+med <- function(a, d) round(eff$lfc[eff$analysis == a & eff$direction == d], 2)
+```
+
+The paper seemed to have done pseudoreplication, in which they treat each
+nucleaus as a replicate. In their results, the
+number of changed genes is correlated with the number of nuclei in a cell type
+(r = `r round(r_theirs, 2)`). Testing per donor does not show this pattern
+(r = `r round(r_ours, 2)`) and cell types with many nuclei, such as excitatory
+neurons and oligodendrocytes, no longer give the most genes.
+
+The two analyses also differ in which genes pass the test. Each median below
+is over the genes that analysis calls significant, at the paper's own
+38-cluster level, so the two analyses are not compared on the same genes.
+Among the genes the paper calls significant, the median absolute log2 fold
+change is `r med("Farrell et al.", "Up")` for upregulated and
+`r med("Farrell et al.", "Down")` for downregulated genes. Among ours it is
+`r med("Our analysis", "Up")` and `r med("Our analysis", "Down")`.
+Testing every nucleus gives enough power to call very small changes, while
+testing per donor only calls genes with large changes. 
+
+```{r}
+kable(cmp_b, col.names = c("Cell type", "Nuclei", "DEGs (paper)", "DEGs (ours)"),
+      caption = "Nuclei and changed genes per cell type, DSAD against EOAD")
+```
+
+![Per-nucleus against per-donor testing](../results/murphy_comparison/fig8_murphy_comparison.png)
+
+### Positive controls
+
+APOE, APP, CLU and LRP1 per donor in the vascular and glial cell types, one
+point per donor.
+
+```{r}
+knitr::include_graphics(list.files(R, "^fig4_key_genes_.*\\.png$", full.names = TRUE))
+```
+
+## Gene sets
+
+### Curated CAA and ARIA gene sets
+
+```{r}
+gs    <- read.csv("../config/caa_aria_gene_sets.csv", check.names = FALSE)
+tiers <- read.csv("../config/caa_aria_tiers.csv", check.names = FALSE)
+det   <- rd("de", "caa_aria", "detection.csv")
+fry   <- rd("de", "caa_aria", "fry_set_tests.csv")
+svc   <- rd("de", "competitive_sets", "self_vs_competitive.csv")
+cvf   <- rd("de", "competitive_sets", "camera_vs_fgsea.csv")
+ok    <- complete.cases(cvf$camera_p, cvf$pval)
+rho   <- cor(-log10(cvf$camera_p[ok]), -log10(cvf$pval[ok]), method = "spearman")
+```
+
+The curated list in `config/caa_aria_gene_sets.csv` has
+`r length(unique(gs$gene))` genes in `r length(unique(gs$set))` sets. Every
+gene is extracted from a source and the full list is in the appendix.
+The sets differ in how strong that evidence is.
+
+```{r}
+kable(merge(tiers, det, by = "set"), row.names = FALSE,
+      caption = "Evidence behind each set, and how many of its genes were measured")
+```
+
+Each set was tested in each cell type, DSAD against EOAD, in two ways. The
+self-contained test (fry) asks whether the genes in the set change at all.
+The competitive test (camera) asks whether they change more than other genes.
+Of `r nrow(svc)` set and cell type pairs, `r sum(svc$fry_sig)` are significant
+by fry and `r sum(svc$camera_sig)` by camera. camera and fgsea, a second
+competitive test, agree well (Spearman rho = `r round(rho, 2)` over
+`r sum(ok)` pairs).
+
+```{r}
+top_fry <- fry[order(fry$PValue), ]
+kable(head(top_fry, 15), digits = 4, row.names = FALSE,
+      caption = "The 15 strongest set results (fry), DSAD against EOAD")
+```
+
+![CAA and ARIA gene sets per cell type](../results/de/caa_aria/fig20_caa_aria.png)
+
+### Broader gene sets
+
+```{r}
+cam <- rd("geneset_scores", "camera_broad.csv")
+kable(cam[cam$FDR < 0.05, ], digits = 4, row.names = FALSE,
+      caption = "Broader gene sets at FDR < 0.05 (camera)")
+```
+
+```{r}
+knitr::include_graphics(list.files(file.path(R, "geneset_scores"),
+                                   "^fig7_geneset_scores_.*\\.png$", full.names = TRUE))
+```
+
+### Why the two diseases differ more than either differs from ageing
+
+```{r}
+w3 <- rd("de", "opposite_directions", "significant_genes_three_contrasts.csv")
+cc <- rd("de", "opposite_directions", "contrast_correlations.csv")
+hb <- rd("de", "opposite_directions", "ha_between_test.csv")
+hb$pct <- round(100 * hb$ha_between / (hb$ha_between + hb$ha_outside), 1)
+```
+
+For `r sum(w3$ha_between)` of the `r nrow(w3)` significant gene and cell type
+pairs (`r round(100 * mean(w3$ha_between))`%), healthy ageing lies between the
+two diseases, so compared with controls, one disease goes up and the other goes
+down. Among all other genes, this happens for `r hb$pct[hb$group == "all others"]`%
+(Fisher exact p = `r format(signif(hb$fisher_p[1], 2))`). The median share of the gap
+between the two diseases that comes from DSAD is
+`r round(median(w3$share_dsad), 2)`.
+
+```{r}
+kable(cc, digits = 3, row.names = FALSE,
+      caption = "Correlation of DSAD-vs-HA and EOAD-vs-HA changes per cell type")
+```
+
+![Direction of change against healthy ageing](../results/de/opposite_directions/fig12_opposite_directions.png)
+
+## Sensitivity checks
+
+### Ambient RNA
+
+```{r}
+amb  <- rd("de", "ambient", "hits_ambient_check.csv")
+amb2 <- rd("de", "ambient_mechanism", "hits_refined_flag.csv")
+cg   <- rd("de", "ambient_mechanism", "contamination_by_group.csv")
+```
+
+Free-floating RNA from abundant cell types can leak into the droplets of
+rare cell types and make a gene look changed there. Under a broad rule (the
+gene is more highly expressed in some other cell type),
+`r sum(amb$flag)` of the `r nrow(amb)` significant gene and cell type pairs
+are flagged. Under a stricter rule that only counts abundant cell types as
+possible sources, `r sum(amb2$ambient)` are flagged and
+`r sum(!amb2$ambient)` remain.
+
+The amount of contamination differs between DSAD and EOAD for
+`r sum(cg$p < 0.05)` of `r nrow(cg)` cell type and source pairs (p < 0.05).
+
+```{r}
+kable(cg[order(cg$p), ], digits = 3, row.names = FALSE,
+      caption = "Contamination score per group, DSAD against EOAD")
+```
+
+![Ambient RNA check](../results/de/ambient/fig17_ambient.png)
+
+![Contamination by group](../results/de/ambient_mechanism/fig18a_contamination_by_group.png)
+
+### Leaving out one donor at a time
+
+```{r}
+cons  <- rd("de", "consensus", "consensus_genes.csv")
+refit <- rd("de", "consensus", "composition_by_refit.csv")
+core  <- cons[cons$runs_sig >= 14, ]
+```
+
+The analysis was rerun `r nrow(refit)` times, each time leaving out one
+donor. `r nrow(core)` of the `r nrow(cons)` significant pairs stay
+significant in at least 14 of the refits:
+
+```{r}
+kable(core[order(-core$runs_sig), c("gene", "cell_type", "runs_sig",
+                                    "runs_tested", "median_lfc")],
+      row.names = FALSE, caption = "The most stable genes")
+```
+
+The share of significant genes in vascular cell types ranges from
+`r min(refit$pct_vasc)`% to `r max(refit$pct_vasc)`% across refits
+(median `r median(refit$pct_vasc)`%).
+
+```{r}
+kable(refit, row.names = FALSE, caption = "Results with each donor left out")
+```
+
+![How many refits keep each gene](../results/de/consensus/fig14a_consensus_hist.png)
+
+![Vascular share across refits](../results/de/consensus/fig14b_vascular_stability.png)
+
+### Cell type composition
+
+```{r}
+comp  <- rd("de", "composition", "composition_dsad_eoad.csv")
+cvd   <- rd("de", "composition", "composition_vs_degs.csv")
+cloo  <- rd("de", "composition", "composition_loo.csv")
+r_cmp <- cor.test(cvd$abs_shift, cvd$n_degs, method = "spearman", exact = FALSE)
+```
+
+No cell type differs in proportion between DSAD and EOAD at FDR < 0.05
+(lowest FDR `r min(comp$FDR)`). Cell types whose proportion shifts more
+tend to have more changed genes (Spearman rho = `r round(r_cmp$estimate, 2)`,
+p = `r signif(r_cmp$p.value, 2)`).
+
+```{r}
+kable(comp, digits = 3, row.names = FALSE,
+      caption = "Cell type proportions, DSAD against EOAD")
+kable(cloo, row.names = FALSE,
+      caption = "Composition effect with each donor left out")
+```
+
+## Bulk RNA-seq cross-check
+
+```{r}
+coh  <- rd("de", "bulk_check", "bulk_cohort.csv")
+bulk <- rd("de", "bulk_check", "bulk_results_all.csv")
+nb   <- tapply(bulk$FDR < 0.05, bulk$contrast, sum)
+```
+
+The bulk RNA-seq data (E-MTAB-14179) come from a different cohort with
+`r length(unique(coh$donor))` donors and `r nrow(coh)` samples from two brain
+regions. It has no early-onset group, so DSAD is compared with controls (CTL)
+and with sporadic Alzheimer's disease (AD).
+
+```{r}
+kable(as.data.frame.matrix(table(coh$disease, coh$region)),
+      caption = "Bulk samples per group and brain region")
+kable(data.frame(contrast = names(nb), genes_FDR05 = as.integer(nb)),
+      row.names = FALSE, caption = "Genes at FDR < 0.05 per bulk comparison")
+```
+
+```{r}
+key <- c("APP", "APOE", "CLU", "LRP1", "MARCHF1", "ADAMTS1")
+kb  <- bulk[bulk$symbol %in% key &
+            bulk$contrast %in% c("DSAD_vs_CTL_PC", "DSAD_vs_AD_PC"),
+            c("symbol", "contrast", "logFC", "PValue", "FDR")]
+kable(kb[order(kb$symbol, kb$contrast), ], digits = 4, row.names = FALSE,
+      caption = "Key genes in the bulk data")
+```
+
+![Key genes in the bulk data](../results/de/bulk_check/fig15_bulk_key_genes.png)
+
+### Enrichment of the significant genes
+
+```{r}
+enr  <- rd("de", "enrichment", "enrichment_unfiltered.csv")
+enr2 <- rd("de", "enrichment", "enrichment_ambient_filtered.csv")
+enr3 <- rd("de", "enrichment", "enrichment_per_cell_type.csv")
+```
+
+Over-representation of GO biological processes and Hallmark sets among the
+`r enr$n_query[1]` distinct significant genes (DSAD against EOAD) which resulted
+`r sum(enr$FDR < 0.05)` sets at FDR < 0.05. After removing the genes flagged
+for ambient RNA, `r sum(enr2$FDR < 0.05)` sets remain.
+
+```{r}
+kable(head(enr[order(enr$FDR), c("set", "overlap", "fold", "FDR", "genes")], 15),
+      digits = 4, row.names = FALSE, caption = "Top 15 sets, all significant genes")
+kable(head(enr2[order(enr2$FDR), c("set", "overlap", "fold", "FDR", "genes")], 15),
+      digits = 4, row.names = FALSE, caption = "Top 15 sets, ambient-flagged genes removed")
+kable(enr3, digits = 4, row.names = FALSE, caption = "Top sets per cell type")
+```
+
+## Proteomics
+
+Protein abundances are from
+supplementary file 2 of Farrell et al. (2025).
+
+```{r}
+P    <- file.path("proteomics", "results")
+pqc  <- rd(P, "protein_sample_qc.csv")
+post <- rd(P, "APOE_APP_posthoc_bonferroni.csv")
+lim  <- rd(P, "shared_vs_distinct_weighted", "limma_results_all_proteins.csv")
+nsp  <- rd(P, "shared_vs_distinct_weighted", "DSAD_specific_not_chr21.csv")
+```
+
+`r nrow(lim)` proteins were measured in `r nrow(pqc)` donors (EOAD4 was
+excluded by the authors).
+
+### Positive control: APOE and APP
+
+A linear model adjusted for sex, age and post-mortem interval, with
+Bonferroni-corrected comparisons between groups.
+
+```{r}
+kable(post, digits = 3, row.names = FALSE,
+      caption = "APOE and APP, adjusted group comparisons")
+```
+
+![APOE and APP, adjusted means](../results/proteomics/figures/APOE_APP_adjusted_means.png)
+
+### Shared and disease-specific proteins
+
+Weighted limma (donors down-weighted rather than removed when they are less
+reliable). Each protein is put in one category from its changes against
+healthy ageing.
+
+```{r}
+kable(as.data.frame.matrix(table(lim$category, lim$direction)),
+      caption = "Proteins per category and direction")
+```
+
+`r sum(lim$category == "DSAD-specific")` proteins are DSAD-specific;
+`r sum(lim$category == "DSAD-specific" & lim$chr21)` of them are on
+chromosome 21 and `r nrow(nsp)` are not.
+
+```{r}
+kable(head(nsp[order(nsp$P.Value_DSAD_EOAD),
+               c("gene_symbol", "logFC_DSAD_HA", "logFC_DSAD_EOAD",
+                 "FDR_DSAD_EOAD", "robust_to_covariates")], 20),
+      digits = 3, row.names = FALSE,
+      caption = "DSAD-specific proteins not on chromosome 21 (top 20)")
+```
+
+```{r}
+#| layout-ncol: 2
+F <- file.path(R, P, "shared_vs_distinct_weighted")
+knitr::include_graphics(c(file.path(F, "figures", "fig1_pca.png"),
+                          file.path(F, "figures", "fig3_volcano.png"),
+                          file.path(F, "scatter_shared_vs_distinct.png"),
+                          file.path(F, "chr21_dosage.png")))
+```
+
+![Key proteins](../results/proteomics/results/shared_vs_distinct_weighted/figures/fig5_key_proteins.png)
+
+### Leaving out one donor at a time
+
+```{r}
+loo  <- rd(P, "leave_one_out", "loo_summary.csv")
+loon <- rd(P, "leave_one_out", "loo_n_significant.csv")
+kable(loo, row.names = FALSE, caption = "APOE and APP with each donor left out")
+kable(loon, row.names = FALSE,
+      caption = "Proteins at FDR < 0.05 with each donor left out")
+```
+
+![Leave-one-out, APOE and APP](../results/proteomics/results/leave_one_out/fig_loo_forest.png)
+
+### Pathways
+
+```{r}
+fp <- rd(P, "pathway_analysis", "focused_pathways.csv")
+kable(fp[fp$PValue < 0.05, c("theme", "set", "comparison", "NGenes",
+                             "Direction", "FDR", "top_proteins")],
+      digits = 4, row.names = FALSE,
+      caption = "Focused pathways with p < 0.05")
+```
+
+![Focused pathways](../results/proteomics/results/pathway_analysis/focused_pathways.png)
+
+![Top GO processes](../results/proteomics/results/pathway_analysis/top_GO_processes.png)
+
+### CAA and ARIA sets in the proteomics and bulk data
+
+```{r}
+ac <- rd(P, "aria_gene_sets", "aria_sets_camera.csv")
+kable(ac[ac$PValue < 0.05, ], digits = 3, row.names = FALSE,
+      caption = "CAA and ARIA sets with p < 0.05")
+```
+
+![CAA and ARIA sets](../results/proteomics/results/aria_gene_sets/fig_aria_sets.png)
+
+## RNA and protein together
+
+### Protein against bulk RNA
+
+```{r}
+pvb <- rd("de", "protein_vs_bulk", "protein_vs_bulk_rna.csv")
+kg  <- rd("de", "protein_vs_bulk", "key_genes_protein_vs_rna.csv")
+r1  <- cor.test(pvb$logFC_DSAD_HA, pvb$logFC_DSAD_CTL, method = "spearman",
+                exact = FALSE)
+ds  <- pvb[pvb$category == "DSAD-specific" &
+           !is.na(pvb$logFC_DSAD_CTL), ]
+same <- sum(sign(ds$logFC_DSAD_HA) == sign(ds$logFC_DSAD_CTL))
+```
+
+`r nrow(pvb)` proteins were matched to a gene in the bulk data. Protein
+changes (DSAD against HA) and bulk RNA changes (DSAD against controls) agree
+weakly (Spearman rho = `r round(r1$estimate, 2)`,
+p = `r format(signif(r1$p.value, 2))`). `r same` of `r nrow(ds)` DSAD-specific
+proteins change in the same direction in the bulk RNA.
+
+```{r}
+kable(head(kg, 15), digits = 3, row.names = FALSE,
+      caption = "Key genes, protein against bulk RNA")
+```
+
+![Protein against bulk RNA](../results/de/protein_vs_bulk/fig_protein_vs_bulk_rna.png)
+
+### Protein against single-nucleus RNA, per cell type
+
+```{r}
+cbc <- rd("de", "concordance", "correlation_by_celltype.csv")
+tps <- rd("de", "concordance", "top_protein_sources.csv")
+kable(cbc, digits = 3, row.names = FALSE,
+      caption = "Correlation of RNA and protein changes per cell type, DSAD against EOAD")
+kable(tps, digits = 3, row.names = FALSE,
+      caption = "Agreement for the most changed proteins, per cell type")
+```
+
+![RNA against protein per cell type](../results/de/concordance/fig16_concordance.png)
+
+## Software
+
+```{r}
+pk <- c("Seurat", "edgeR", "limma", "fgsea", "msigdbr", "org.Hs.eg.db", "GO.db",
+        "emmeans", "ggplot2")
+kable(data.frame(package = c("R", pk),
+                 version = c(paste(R.version$major, R.version$minor, sep = "."),
+                             sapply(pk, function(p) as.character(packageVersion(p))))),
+      row.names = FALSE,
+      caption = "Software versions (exact builds are recorded in pixi.lock)")
+```
+
+## Appendix: curated CAA and ARIA genes
+
+```{r}
+kable(gs, row.names = FALSE,
+      caption = "Curated genes, with evidence and source (config/caa_aria_gene_sets.csv)")
+```
