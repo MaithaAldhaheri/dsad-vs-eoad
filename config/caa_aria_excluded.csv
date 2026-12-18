@@ -1,0 +1,5 @@
+gene,reason
+BACE1,named only as the beta-secretase enzyme in a mechanism description; not nominated as a risk gene
+RUNX1,dementia association in a Down syndrome cohort; not an ARIA or CAA outcome
+ALDH18A1,dementia association in a Down syndrome cohort; not an ARIA or CAA outcome
+SORL1_as_ARIA,kept in aria_micro per Besin Table 1 but note it is an AD-dementia gene; see the evidence column

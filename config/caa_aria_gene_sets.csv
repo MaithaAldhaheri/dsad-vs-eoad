@@ -1,0 +1,57 @@
+gene,set,evidence,source
+APOE,aria_gwas,only genome-wide significant locus for ARIA; eps4/eps4 OR 4.28 (ARIA-E) 4.58 (ARIA-H microhaemorrhage) 7.84 (superficial siderosis) vs eps3/eps3,Loomis 2023 Neurology 102:e207919 10.1212/WNL.0000000000207919
+ABCA7,aria_micro,microglial reactivity; rs117187003 A,Besin 2025 Table 1 10.1002/cdt3.70006
+ABI3,aria_micro,microglial reactivity; rs616338 T,Besin 2025 Table 1 10.1002/cdt3.70006
+APOE,aria_micro,microglial reactivity; eps2 and eps4 opposite directions,Besin 2025 Table 1 10.1002/cdt3.70006
+PLCG2,aria_micro,microglial reactivity; rs61749044 T and rs72824905 G,Besin 2025 Table 1 10.1002/cdt3.70006
+SORL1,aria_micro,microglial reactivity; rs772677709 G,Besin 2025 Table 1 10.1002/cdt3.70006
+TREM2,aria_micro,microglial reactivity; rs75932628 T,Besin 2025 Table 1 10.1002/cdt3.70006
+CD33,aria_micro,microglial reactivity; rs3865444 T,Besin 2025 Table 1 10.1002/cdt3.70006
+APOE,aria_redist,amyloid beta redistribution to the vasculature,Besin 2025 Table 1 10.1002/cdt3.70006
+CLU,aria_redist,amyloid beta redistribution; rs11136000 T,Besin 2025 Table 1 10.1002/cdt3.70006
+APOE,aria_vascular,vascular integrity,Besin 2025 Table 1 10.1002/cdt3.70006
+APP,aria_vascular,vascular integrity; rs201729239 T (3-prime UTR),Besin 2025 Table 1 10.1002/cdt3.70006
+BIN1,aria_vascular,vascular integrity; rs138047593 C,Besin 2025 Table 1 10.1002/cdt3.70006
+CR1,aria_vascular,CAA-ICH OR 1.61 p 8e-4 and autopsy CAA severity OR 1.34 p 0.009; a CAA study not an ARIA study,Biffi 2012 Neurology 78:334-341 (via Besin Table 1)
+LINC-PINT,aria_vascular,vascular integrity; rs10234094 C,Besin 2025 Table 1 10.1002/cdt3.70006
+MS4A4A,aria_vascular,vascular integrity; rs1582763 A,Besin 2025 Table 1 10.1002/cdt3.70006
+UNC5C,aria_vascular,CAA score p 2.3e-6 in 1288 autopsies; not associated with parenchymal amyloid p 0.80; risk allele lowers UNC5C expression,Yang 2017 Neurol Genet 3:e176 (via Besin Table 1)
+COL1A1,trem2_liver,LIVER: reduced by TREM2+ macrophages in NASH; extrapolated to brain vessels by a review,Hendrikx 2022 J Hepatol 77:1373 via Besin 2025 section 4
+COL3A1,trem2_liver,LIVER: reduced by TREM2+ macrophages in NASH; extrapolated to brain vessels by a review,Hendrikx 2022 J Hepatol 77:1373 via Besin 2025 section 4
+MMP12,trem2_liver,LIVER: raised with TREM2; extrapolated to brain matrix remodelling by a review,Hendrikx 2022 J Hepatol 77:1373 via Besin 2025 section 4
+TIMP1,trem2_liver,LIVER: lowered with TREM2; inhibits MMP-12; extrapolated by a review,Hendrikx 2022 J Hepatol 77:1373 via Besin 2025 section 4
+ACTA2,aria_brain,smooth muscle actin LOST after anti-Abeta antibody; p<0.0001,Taylor 2024 Mol Neurodegener 19:77 Figure 1 10.1186/s13024-024-00758-0
+PECAM1,aria_brain,endothelium PRESERVED; no change in area or intensity,Taylor 2024 Mol Neurodegener 19:77 Figure 1 10.1186/s13024-024-00758-0
+CLDN5,aria_brain,no change in area or intensity,Taylor 2024 Mol Neurodegener 19:77 Supplementary Figure 2 10.1186/s13024-024-00758-0
+VEGFA,aria_brain,raised with endothelial colocalisation; permeability factor,Taylor 2024 Mol Neurodegener 19:77 Figure 1 10.1186/s13024-024-00758-0
+AQP4,aria_brain,raised at leptomeninges and penetrating vessels,Taylor 2024 Mol Neurodegener 19:77 Figure 2 10.1186/s13024-024-00758-0
+GFAP,aria_brain,raised at the glia limitans,Taylor 2024 Mol Neurodegener 19:77 Figure 2 10.1186/s13024-024-00758-0
+FN1,aria_brain,fibronectin raised; fibrotic response around vascular amyloid,Taylor 2024 Mol Neurodegener 19:77 Figures 3 and 5 10.1186/s13024-024-00758-0
+TREM2,aria_brain,raised around amyloid-positive vessels in both macrophage subsets,Taylor 2024 Mol Neurodegener 19:77 Figure 6 10.1186/s13024-024-00758-0
+MRC1,aria_brain,tissue-resident border-associated macrophage marker; raised,Taylor 2024 Mol Neurodegener 19:77 Figure 6 10.1186/s13024-024-00758-0
+CD74,aria_brain,monocyte-derived border-associated macrophage marker; raised,Taylor 2024 Mol Neurodegener 19:77 Figure 6 10.1186/s13024-024-00758-0
+PTPRC,aria_brain,CD45; the only protein reaching significance in spatial proteomics,Taylor 2024 Mol Neurodegener 19:77 Figure 3 10.1186/s13024-024-00758-0
+CD3E,aria_brain,T-cell infiltration around vascular amyloid,Taylor 2024 Mol Neurodegener 19:77 Figure 4 10.1186/s13024-024-00758-0
+CD8A,aria_brain,cytotoxic T-cell infiltration,Taylor 2024 Mol Neurodegener 19:77 Figure 4 10.1186/s13024-024-00758-0
+CD19,aria_brain,B-cell infiltration around vascular amyloid,Taylor 2024 Mol Neurodegener 19:77 Figure 4 10.1186/s13024-024-00758-0
+CTLA4,aria_brain,T-cell inhibitory receptor; correlates with smooth muscle loss,Taylor 2024 Mol Neurodegener 19:77 Figure 3 10.1186/s13024-024-00758-0
+APP,caa_ab,monogenic amyloid beta CAA; copy number variants including trisomy 21,Banerjee 2023 Brain 146:3991-4014 Figures 2 and 5 10.1093/brain/awad193
+PSEN1,caa_ab,familial AD with CAA as a prominent feature,Banerjee 2023 Brain 146:3991-4014 Figures 2 and 5 10.1093/brain/awad193
+PSEN2,caa_ab,familial AD with CAA as a prominent feature,Banerjee 2023 Brain 146:3991-4014 Figures 2 and 5 10.1093/brain/awad193
+ITM2B,caa_nonab,familial British and familial Danish dementia,Banerjee 2023 Brain 146:3991-4014 Table 2 10.1093/brain/awad193
+CST3,caa_nonab,cystatin C amyloidosis (Icelandic HCHWA); independently changed in DSAD microglia and astrocytes by Miyoshi 2024,Banerjee 2023 Brain 146:3991-4014 Table 2 10.1093/brain/awad193
+GSN,caa_nonab,gelsolin amyloidosis (Finnish type),Banerjee 2023 Brain 146:3991-4014 Table 2 10.1093/brain/awad193
+PRNP,caa_nonab,prion protein CAA from stop-codon and octapeptide insertions,Banerjee 2023 Brain 146:3991-4014 Table 2 10.1093/brain/awad193
+TTR,caa_nonab,leptomeningeal ATTR amyloidosis,Banerjee 2023 Brain 146:3991-4014 Table 2 10.1093/brain/awad193
+C1QB,miyoshi_m11,complement hub of module M11; up in DSAD in every spatial region and largest in white matter,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+C3,miyoshi_m11,complement hub gene of module M11,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+SERPINA3,miyoshi_m11,disease-associated astrocyte hub gene of M11,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+VIM,miyoshi_m11,disease-associated astrocyte hub gene of M11,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+CD44,miyoshi_m11,disease-associated astrocyte hub gene of M11; raised at protein level in DSAD microglia,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+CLU,miyoshi_m11,AD GWAS gene in M11; up in microglia and astrocyte subpopulations in DSAD,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+ADAMTS1,miyoshi_m11,AD GWAS gene in module M11; NOT an ARIA gene and not named in any ARIA source,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+ANGPTL4,miyoshi_m11,hub gene of M11; ASTROCYTIC ligand confirmed by GFAP co-immunofluorescence in DSAD; not capillary and not a CAA mediator,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+CD99,miyoshi_m11,hub gene of M11; signalling DOWN in DSAD,Miyoshi 2024 Nat Genet 56:2704-2717 10.1038/s41588-024-01961-x
+COL4A1,mimic,non-CAA small vessel disease causing ICH; named as a condition to distinguish FROM CAA,Banerjee 2023 Brain 146:3991-4014 p3992 10.1093/brain/awad193
+COL4A2,mimic,non-CAA small vessel disease causing ICH; named as a condition to distinguish FROM CAA,Banerjee 2023 Brain 146:3991-4014 p3992 10.1093/brain/awad193
+NOTCH3,mimic,CADASIL; named as the differential excluded in an APP-mutation case,Banerjee 2023 Brain 146:3991-4014 p3996 10.1093/brain/awad193

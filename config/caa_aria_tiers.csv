@@ -1,0 +1,11 @@
+set,evidence_type
+aria_gwas,measured against ARIA outcomes in a genome-wide study
+aria_micro,nominated from microglial-reactivity genetics; not tested against ARIA outcomes
+aria_redist,nominated from amyloid-redistribution biology; not tested against ARIA outcomes
+aria_vascular,nominated from vascular-integrity genetics; not tested against ARIA outcomes
+aria_brain,measured in brain in an anti-amyloid antibody model with microhaemorrhages
+trem2_liver,measured in LIVER fibrosis and extrapolated to brain by a review; weakest provenance here
+caa_ab,monogenic cause of CAA
+caa_nonab,monogenic cause of CAA
+miyoshi_m11,named members of a glial inflammatory module raised in DSAD in an independent cohort; AD biology not CAA or ARIA
+mimic,named as NOT CAA; negative control
