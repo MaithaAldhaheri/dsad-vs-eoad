@@ -30,9 +30,17 @@ Results are written to `results/`, and the report to `reports/results.html`.
 Open the report in a browser. It shows every figure, table, and number, all
 read from `results/`.
 
-The first run downloads the environment and about 3 GB of data, so it takes a
-while. Later runs check the data against its checksums instead of downloading
-it again.
+Approximate times on a MacBook Pro:
+
+| Step | Time |
+|------|------|
+| `pixi install --locked` | a few minutes the first time |
+| Downloading the data (about 3 GB) | about 10 minutes, depending on the connection |
+| Running the analysis | about 4 minutes |
+| Building the report | about 10 seconds |
+
+Later runs check the data against its checksums instead of downloading it
+again, so `pixi run reproduce` then takes about 5 minutes.
 
 ### Other tasks
 
