@@ -3,13 +3,15 @@ title: "DSAD vs EOAD: results"
 subtitle: "CBIO-7102 course project"
 author: "Maitha Aldhaheri and Jawaher Basalma"
 date: today
+bibliography: references.bib
 format:
   html:
     toc: true
     toc-depth: 2
     embed-resources: true
+    code-fold: true
 execute:
-  echo: false
+  echo: true
   warning: false
   message: false
 ---
@@ -36,7 +38,7 @@ n_grp <- table(meta$case_type)
 r_depth <- cor.test(qc$median_UMI, qc$n_nuclei)
 ```
 
-The published Seurat object holds `r format(sum(qc$n_nuclei), big.mark = ",")`
+The published Seurat object [@farrell2025; @hao2024] holds `r format(sum(qc$n_nuclei), big.mark = ",")`
 nuclei from `r nrow(qc)` donors: `r n_grp["DSAD"]` DSAD, `r n_grp["EOAD"]` EOAD
 and `r n_grp["HA"]` healthy ageing controls. The number of nuclei per donor
 and cluster matches the published supplementary table for
@@ -59,20 +61,20 @@ kable(ct[order(-ct$total), ], caption = "Broad cell types", row.names = FALSE)
 
 ![Canonical marker genes by broad cell type](../results/fig2_celltypes.png)
 
-Cluster labels were taken from the supplementary table of Farrell et al. 
+Cluster labels were taken from the supplementary table of @farrell2025. 
 Per-donor nuclei counts per cluster
 matched the published counts exactly and expression of canonical markers was
 checked against the panel the authors report (*RBFOX3*, *SATB2*, *GAD2*,
 *ALDH1L1*, *AQP4*, *TYROBP*, *P2RY12*, *MOBP*, *PDGFRB*, *CD34*), extended with
 markers for OPCs, endothelium, fibroblasts, smooth muscle and T cells from the
-Human Protein Atlas single-cell map [@karlsson2021].
+Human Protein Atlas single-cell map.
 
 ## Differential expression
 
-Each broad cell type was tested with edgeR (quasi-likelihood), adjusted for
+Each broad cell type was tested with edgeR (quasi-likelihood) [@robinson2010; @chen2016], adjusted for
 age at death, post-mortem interval and sex where the design allowed it. The
 three comparisons made were DSAD against EOAD, DSAD against healthy ageing (HA) and
-EOAD against HA. A gene counts as changed at FDR < 0.05.
+EOAD against HA. A gene counts as changed at a false discovery rate (FDR) below 0.05 [@benjamini1995].
 
 ```{r}
 cnt  <- rd("de", "de_counts.csv")
@@ -121,7 +123,7 @@ med <- function(a, d) round(eff$lfc[eff$analysis == a & eff$direction == d], 2)
 ```
 
 The paper seemed to have done pseudoreplication, in which they treat each
-nucleaus as a replicate. In their results, the
+nucleaus as a replicate [@squair2021; @murphy2023]. In their results, the
 number of changed genes is correlated with the number of nuclei in a cell type
 (r = `r round(r_theirs, 2)`). Testing per donor does not show this pattern
 (r = `r round(r_ours, 2)`) and cell types with many nuclei, such as excitatory
@@ -173,16 +175,22 @@ The curated list in `config/caa_aria_gene_sets.csv` has
 gene is extracted from a source and the full list is in the appendix.
 The sets differ in how strong that evidence is.
 
+The genes come from eight papers [@loomis2023; @besin2025; @biffi2012;
+@yang2017; @hendrikx2022; @taylor2024; @banerjee2023; @miyoshi2024].
+APOE is the only established genetic risk factor for ARIA [@hampel2023].
+Genes in more than one set are labelled by a fixed order of precedence in
+tables that show each gene once; all set tests use every set a gene is in.
+
 ```{r}
 kable(merge(tiers, det, by = "set"), row.names = FALSE,
       caption = "Evidence behind each set, and how many of its genes were measured")
 ```
 
 Each set was tested in each cell type, DSAD against EOAD, in two ways. The
-self-contained test (fry) asks whether the genes in the set change at all.
-The competitive test (camera) asks whether they change more than other genes.
+self-contained test (fry, a fast version of ROAST [@wu2010] in limma [@ritchie2015]) asks whether the genes in the set change at all.
+The competitive test (camera) [@wu2012] asks whether they change more than other genes.
 Of `r nrow(svc)` set and cell type pairs, `r sum(svc$fry_sig)` are significant
-by fry and `r sum(svc$camera_sig)` by camera. camera and fgsea, a second
+by fry and `r sum(svc$camera_sig)` by camera. camera and fgsea [@korotkevich2021], a second
 competitive test, agree well (Spearman rho = `r round(rho, 2)` over
 `r sum(ok)` pairs).
 
@@ -320,10 +328,11 @@ bulk <- rd("de", "bulk_check", "bulk_results_all.csv")
 nb   <- tapply(bulk$FDR < 0.05, bulk$contrast, sum)
 ```
 
-The bulk RNA-seq data (E-MTAB-14179) come from a different cohort with
+The bulk RNA-seq data (ArrayExpress E-MTAB-14179) [@thorwald2025] come from a different cohort with
 `r length(unique(coh$donor))` donors and `r nrow(coh)` samples from two brain
 regions. It has no early-onset group, so DSAD is compared with controls (CTL)
-and with sporadic Alzheimer's disease (AD).
+and with sporadic Alzheimer's disease (AD). It was analysed with limma-voom [@law2014], with the correlation between the
+two brain regions of each donor taken into account [@smyth2005].
 
 ```{r}
 kable(as.data.frame.matrix(table(coh$disease, coh$region)),
@@ -351,7 +360,7 @@ enr2 <- rd("de", "enrichment", "enrichment_ambient_filtered.csv")
 enr3 <- rd("de", "enrichment", "enrichment_per_cell_type.csv")
 ```
 
-Over-representation of GO biological processes and Hallmark sets among the
+Over-representation of GO biological processes and Hallmark sets [@liberzon2015] among the
 `r enr$n_query[1]` distinct significant genes (DSAD against EOAD) which resulted
 `r sum(enr$FDR < 0.05)` sets at FDR < 0.05. After removing the genes flagged
 for ambient RNA, `r sum(enr2$FDR < 0.05)` sets remain.
@@ -367,7 +376,7 @@ kable(enr3, digits = 4, row.names = FALSE, caption = "Top sets per cell type")
 ## Proteomics
 
 Protein abundances are from
-supplementary file 2 of Farrell et al. (2025).
+supplementary file 2 of @farrell2025.
 
 ```{r}
 P    <- file.path("proteomics", "results")
@@ -394,7 +403,7 @@ kable(post, digits = 3, row.names = FALSE,
 
 ### Shared and disease-specific proteins
 
-Weighted limma (donors down-weighted rather than removed when they are less
+Weighted limma [@ritchie2015; @ritchie2006] (donors down-weighted rather than removed when they are less
 reliable). Each protein is put in one category from its changes against
 healthy ageing.
 
@@ -513,6 +522,11 @@ kable(data.frame(package = c("R", pk),
       row.names = FALSE,
       caption = "Software versions (exact builds are recorded in pixi.lock)")
 ```
+
+## References
+
+::: {#refs}
+:::
 
 ## Appendix: curated CAA and ARIA genes
 
