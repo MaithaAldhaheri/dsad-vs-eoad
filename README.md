@@ -1,5 +1,7 @@
 # DSAD vs EOAD
 
+[![Reproduce](https://github.com/MaithaAldhaheri/dsad-vs-eoad/actions/workflows/reproduce.yml/badge.svg)](https://github.com/MaithaAldhaheri/dsad-vs-eoad/actions/workflows/reproduce.yml)
+
 Pseudobulk snRNA-seq and proteomics comparison of Down syndrome Alzheimer's disease (DSAD) and early-onset Alzheimer's disease (EOAD).
 
 Course project for CBIO 7102.

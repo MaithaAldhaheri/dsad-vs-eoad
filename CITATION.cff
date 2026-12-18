@@ -12,8 +12,8 @@ authors:
     email: "jawaher.basalma@mbzuai.ac.ae"
 repository-code: "https://github.com/MaithaAldhaheri/dsad-vs-eoad"
 license: MIT
-version: 0.1.0
-date-released: "2026-12-17"
+version: 1.0.0
+date-released: "2026-12-18"
 references:
   - type: article
     authors:
