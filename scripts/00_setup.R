@@ -23,9 +23,8 @@ PROT_META <- "metadata/sample_metadata.csv"
 OUT <- "results"
 DE  <- file.path(OUT, "de")                  # pseudobulk + edgeR outputs
 QCR <- file.path(OUT, "qc")                  # QC tables
-FIG <- file.path(DE, "figures")              # paper-style figures
 folder <- file.path(OUT, "proteomics")       # the proteomics sections write here
-for (p_ in c(OUT, DE, QCR, FIG, file.path(folder, "figures"),
+for (p_ in c(OUT, DE, QCR, file.path(folder, "figures"),
              file.path(folder, "results")))
   dir.create(p_, recursive = TRUE, showWarnings = FALSE)
 
