@@ -374,9 +374,6 @@ caa <- merge(caa, prim, by = "gene", all.x = TRUE)
 tiers <- read.csv("config/caa_aria_tiers.csv", stringsAsFactors = FALSE,
                   strip.white = TRUE)
 
-excluded <- read.csv("config/caa_aria_excluded.csv", stringsAsFactors = FALSE,
-                     strip.white = TRUE)
-
 panelapp_green <- c("APP", "CST3", "ITM2B", "PRNP", "PSEN1", "TTR")
 panelapp_amber <- c("PSEN2")
 caa$panelapp <- ifelse(caa$gene %in% panelapp_green, "green",
@@ -388,8 +385,6 @@ print(merge(tiers, data.frame(set = names(table(caa$set)),
       row.names = FALSE)
 print(caa[order(caa$rank, caa$gene), c("gene", "set", "panelapp", "source")],
       row.names = FALSE)
-
-print(excluded, row.names = FALSE)
 
 mono <- unique(caa$gene[caa$set %in% c("caa_ab", "caa_nonab")])
 cat(sprintf("our monogenic CAA genes: %s\n", paste(sort(mono), collapse = ", ")))
@@ -576,7 +571,6 @@ if (nrow(pd)) {
 }
 
 write.csv(caa,      file.path(A_OUT2, "gene_table_with_sources.csv"), row.names = FALSE)
-write.csv(excluded, file.path(A_OUT2, "excluded_genes.csv"), row.names = FALSE)
 write.csv(det,      file.path(A_OUT2, "detection.csv"), row.names = FALSE)
 if (exists("d1") && nrow(d1))
   write.csv(d1, file.path(A_OUT2, "per_gene_DSAD_vs_EOAD.csv"), row.names = FALSE)
@@ -728,29 +722,6 @@ if (!is.null(cmp_sets) && length(KEY) >= 2) {
 
   write.csv(w, file.path(CP_OUT, "caa_vs_mimic_competitive.csv"),
             row.names = FALSE)
-}
-
-TIER_ORDER <- c("aria_gwas", "aria_brain", "aria_micro", "aria_redist",
-                "trem2_liver", "mimic")
-TIER_RANK  <- c(aria_gwas = 1, aria_brain = 2, aria_micro = 3,
-                aria_redist = 3, trem2_liver = 4, mimic = 5)
-
-if (!is.null(cmp_sets)) {
-  t2 <- cmp_sets[cmp_sets$set %in% TIER_ORDER, ]
-  if (nrow(t2)) {
-    t2$tier <- TIER_RANK[t2$set]
-    agg <- aggregate(cbind(camera_p, fry_p) ~ set + tier, data = t2,
-                     FUN = function(x) signif(median(x, na.rm = TRUE), 3))
-    print(agg[order(agg$tier), ], row.names = FALSE)
-
-    if (length(unique(t2$tier)) >= 3) {
-      ct <- suppressWarnings(cor.test(t2$tier, -log10(t2$camera_p),
-                                      method = "spearman"))
-      cat(sprintf("\nSpearman tier vs -log10(competitive p): rho = %.3f, p = %.3f\n",
-                  as.numeric(ct$estimate), ct$p.value))
-    }
-    write.csv(t2, file.path(CP_OUT, "tier_vs_effect.csv"), row.names = FALSE)
-  }
 }
 
 if (!requireNamespace("fgsea", quietly = TRUE)) {
