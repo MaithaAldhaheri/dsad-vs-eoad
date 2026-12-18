@@ -3,7 +3,7 @@
 [workspace]
 name = "dsad-vs-eoad"
 description = "Pseudobulk snRNA-seq and proteomics comparison of Down syndrome Alzheimer's disease and early-onset Alzheimer's disease"
-authors = ["Maitha Aldhaheri <maitha.aldhaheri@mbzuai.ac.ae>"]
+authors = ["Maitha Aldhaheri <maitha.aldhaheri@mbzuai.ac.ae>", "Jawaher Basalma <jawaher.basalma@mbzuai.ac.ae>"]
 channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64", "osx-arm64", "osx-64"]
 version = "0.1.0"
