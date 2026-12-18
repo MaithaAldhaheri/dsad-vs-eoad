@@ -6,9 +6,9 @@
 # any project that has a pixi.toml with a `reproduce` task.
 name: Reproduce
 
+# Runs only when started by hand (Actions tab, "Run workflow"). The full run
+# downloads 3 GB and needs more memory than a free GitHub machine may have.
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 jobs:
